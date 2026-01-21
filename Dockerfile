@@ -26,9 +26,9 @@ COPY --from=prerelease /usr/src/app/package.json ./package.json
 # Create data directory for SQLite
 RUN mkdir -p /usr/src/app/data && chmod 777 /usr/src/app/data
 
-ENV PORT=3001
+ENV PORT=3002
 
 # run the app
 USER bun
-EXPOSE 3001/tcp
+EXPOSE 3002/tcp
 CMD ["bun", "--sql-preconnect", "run", "./build/index.js"]

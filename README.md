@@ -62,17 +62,41 @@ await migrate(); // Idempotent - tracks applied migrations in _migrations table
 
 Visit `/test` to verify the database and migrations are working.
 
-## Docker Deployment
+## Coolify Deployment
 
-The included Dockerfile creates a production image. For Coolify deployment:
+### 1. Create New Project
 
-1. Push to GitHub
-2. Connect repo to Coolify
-3. Configure volume mount for persistent data:
-   - Container path: `/usr/src/app/data`
-   - This preserves SQLite data across deployments
+In Coolify dashboard:
+- Click **+ Add New Resource** → **Application**
+- Select **Public Repository** (or Private if using GitHub App)
 
-The app runs on port 3001 by default.
+### 2. Add GitHub Origin
+
+Enter your repository URL:
+```
+https://github.com/your-username/your-repo.git
+```
+
+Set branch to `main`.
+
+### 3. Configure Build
+
+Under **Build Pack**, select **Dockerfile**. The included Dockerfile handles:
+- Multi-stage build for minimal image size
+- Production dependencies only
+- SQLite data directory creation
+
+### 4. Configure Storage
+
+Add a persistent volume for SQLite under **Storages**:
+- **Source Path**: Choose a path on your server (e.g., `/data/myapp`)
+- **Destination Path**: `/usr/src/app/data`
+
+This preserves your database across deployments.
+
+### 5. Deploy
+
+Click **Deploy**. The app runs on port **3002** by default.
 
 ## Environment Variables
 
