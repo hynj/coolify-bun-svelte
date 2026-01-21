@@ -1,10 +1,17 @@
 import { sql } from './index';
-import { readdirSync, readFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const MIGRATIONS_DIR = join(__dirname, 'migrations');
+const migrations: { name: string; sql: string }[] = [
+	{
+		name: '001_create_test_table',
+		sql: `
+			CREATE TABLE IF NOT EXISTS test_entries (
+				id INTEGER PRIMARY KEY AUTOINCREMENT,
+				message TEXT NOT NULL,
+				created_at TEXT DEFAULT CURRENT_TIMESTAMP
+			)
+		`
+	}
+];
 
 export async function migrate() {
 	// Create migrations table if it doesn't exist
@@ -20,22 +27,14 @@ export async function migrate() {
 	const rows = (await sql`SELECT name FROM _migrations`) as { name: string }[];
 	const applied = new Set(rows.map((row) => row.name));
 
-	// Get migration files
-	const files = readdirSync(MIGRATIONS_DIR)
-		.filter((f) => f.endsWith('.sql'))
-		.sort();
-
 	// Run pending migrations
-	for (const file of files) {
-		if (applied.has(file)) continue;
+	for (const migration of migrations) {
+		if (applied.has(migration.name)) continue;
 
-		const filePath = join(MIGRATIONS_DIR, file);
-		const content = readFileSync(filePath, 'utf-8');
-
-		console.log(`Running migration: ${file}`);
+		console.log(`Running migration: ${migration.name}`);
 
 		// Execute each statement in the migration
-		const statements = content
+		const statements = migration.sql
 			.split(';')
 			.map((s) => s.trim())
 			.filter((s) => s.length > 0);
@@ -45,7 +44,7 @@ export async function migrate() {
 		}
 
 		// Record migration
-		await sql`INSERT INTO _migrations (name) VALUES (${file})`;
-		console.log(`Completed: ${file}`);
+		await sql`INSERT INTO _migrations (name) VALUES (${migration.name})`;
+		console.log(`Completed: ${migration.name}`);
 	}
 }

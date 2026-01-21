@@ -41,7 +41,7 @@ No ORM - write raw SQL queries directly.
 
 ### Migrations
 
-SQL migrations in `src/lib/server/db/migrations/`. Files are `.sql` named with numeric prefix (e.g., `001_create_users.sql`).
+Migrations are embedded in `src/lib/server/db/migrate.ts` as an array of `{ name, sql }` objects.
 
 Run migrations:
 ```ts
@@ -58,9 +58,8 @@ Enabled in `svelte.config.js`. Create `*.remote.ts` files for server functions w
 ### Key Config
 
 - Vite excludes "bun" from bundling (required for Bun SQL)
-- Production uses `bun --sql-preconnect` flag
 - SQLite stored in `/usr/src/app/data` (Docker volume mount)
 
 ## Environment
 
-- `DATABASE_PATH` - SQLite file path (default: `./data/app.sqlite`)
+- `DATABASE_PATH` - SQLite file path (required)

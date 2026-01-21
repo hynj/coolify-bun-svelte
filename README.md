@@ -41,16 +41,19 @@ const users = await sql`SELECT * FROM users` as User[];
 await sql`INSERT INTO users (name) VALUES (${name})`;
 ```
 
-Database file location is configured via `DATABASE_PATH` environment variable (defaults to `./data/app.sqlite`).
+Database file location is configured via `DATABASE_PATH` environment variable (required).
 
 ### Migrations
 
-SQL migrations live in `src/lib/server/db/migrations/`. Create files with numeric prefixes:
+Migrations are embedded in `src/lib/server/db/migrate.ts`:
 
-```
-migrations/
-  001_create_users.sql
-  002_add_email_column.sql
+```ts
+const migrations: { name: string; sql: string }[] = [
+	{
+		name: '001_create_users',
+		sql: `CREATE TABLE IF NOT EXISTS users (...)`
+	}
+];
 ```
 
 Run migrations programmatically:
@@ -114,8 +117,7 @@ src/
     server/
       db/
         index.ts       # Bun SQL connection
-        migrate.ts     # Migration runner
-        migrations/    # SQL migration files
+        migrate.ts     # Migration runner (embedded SQL)
     index.ts           # Shared lib exports
   routes/
     +layout.svelte     # Root layout
