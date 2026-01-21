@@ -29,10 +29,27 @@ Raw Bun SQL in `src/lib/server/db/index.ts`:
 
 ```ts
 import { sql } from '$lib/server/db';
-const users = sql`SELECT * FROM users`;
+
+// Query (await returns array of objects)
+const users = await sql`SELECT * FROM users` as User[];
+
+// Insert/Update
+await sql`INSERT INTO users (name) VALUES (${name})`;
 ```
 
 No ORM - write raw SQL queries directly.
+
+### Migrations
+
+SQL migrations in `src/lib/server/db/migrations/`. Files are `.sql` named with numeric prefix (e.g., `001_create_users.sql`).
+
+Run migrations:
+```ts
+import { migrate } from '$lib/server/db/migrate';
+await migrate(); // Idempotent - safe to call on every request
+```
+
+Migrations are tracked in `_migrations` table.
 
 ### Remote Functions
 

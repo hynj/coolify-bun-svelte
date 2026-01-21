@@ -34,11 +34,33 @@ This template uses Bun's native SQL interface with SQLite:
 ```ts
 import { sql } from '$lib/server/db';
 
-// Query example
-const users = sql`SELECT * FROM users`;
+// Query (await returns array of objects)
+const users = await sql`SELECT * FROM users` as User[];
+
+// Insert/Update
+await sql`INSERT INTO users (name) VALUES (${name})`;
 ```
 
 Database file location is configured via `DATABASE_PATH` environment variable (defaults to `./data/app.sqlite`).
+
+### Migrations
+
+SQL migrations live in `src/lib/server/db/migrations/`. Create files with numeric prefixes:
+
+```
+migrations/
+  001_create_users.sql
+  002_add_email_column.sql
+```
+
+Run migrations programmatically:
+
+```ts
+import { migrate } from '$lib/server/db/migrate';
+await migrate(); // Idempotent - tracks applied migrations in _migrations table
+```
+
+Visit `/test` to verify the database and migrations are working.
 
 ## Docker Deployment
 
@@ -67,14 +89,17 @@ src/
   lib/
     server/
       db/
-        index.ts    # Bun SQL connection
-    index.ts        # Shared lib exports
+        index.ts       # Bun SQL connection
+        migrate.ts     # Migration runner
+        migrations/    # SQL migration files
+    index.ts           # Shared lib exports
   routes/
-    +layout.svelte  # Root layout
-    +page.svelte    # Home page
-    layout.css      # Tailwind imports
-  app.html          # HTML template
-  app.d.ts          # App types
-static/             # Static assets
-data/               # SQLite volume mount point
+    +layout.svelte     # Root layout
+    +page.svelte       # Home page
+    layout.css         # Tailwind imports
+    test/              # Database test route
+  app.html             # HTML template
+  app.d.ts             # App types
+static/                # Static assets
+data/                  # SQLite volume mount point
 ```
