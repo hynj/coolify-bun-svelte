@@ -8,7 +8,7 @@ const MIGRATIONS_DIR = join(__dirname, 'migrations');
 
 export async function migrate() {
 	// Create migrations table if it doesn't exist
-	sql`
+	await sql`
 		CREATE TABLE IF NOT EXISTS _migrations (
 			id INTEGER PRIMARY KEY AUTOINCREMENT,
 			name TEXT NOT NULL UNIQUE,
@@ -41,11 +41,11 @@ export async function migrate() {
 			.filter((s) => s.length > 0);
 
 		for (const statement of statements) {
-			sql.unsafe(statement);
+			await sql.unsafe(statement);
 		}
 
 		// Record migration
-		sql`INSERT INTO _migrations (name) VALUES (${file})`;
+		await sql`INSERT INTO _migrations (name) VALUES (${file})`;
 		console.log(`Completed: ${file}`);
 	}
 }
