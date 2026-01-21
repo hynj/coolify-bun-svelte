@@ -31,4 +31,4 @@ ENV PORT=3002
 # run the app
 USER bun
 EXPOSE 3002/tcp
-CMD ["bun", "--sql-preconnect", "run", "./build/index.js"]
+CMD ["bun", "run", "./build/index.js"]
